@@ -62,6 +62,7 @@ classDiagram
 ### 目的
 - 処理の流れを時系列的に理解する
 - 呼び出し順や責任境界を明確にする
+- 同期/非同期関係を理解する
 
 ### 活用タイミング
 - API設計
@@ -121,10 +122,27 @@ sequenceDiagram
   end
 ```
 
+別の例として、非同期処理を含めた場合のシーケンス図は次のようになる。
 
+```mermaid
+sequenceDiagram
+    actor Customer as 客
+    participant Shop as 店
+    participant Bell as 呼び出しベル
 
+    Customer ->> Shop: 注文する
+    Shop ->> Bell: 呼び出しベルを渡す
+    Customer ->> Customer: 席に戻って待つ（別の行動）
 
+    Note over Shop: 料理を調理中
 
+    Shop -->> Bell: 料理完成を通知
+    Bell -->> Customer: 呼び出し通知
+    Customer ->> Shop: 料理を受け取る
+```
+
+- このシーケンス図では、客は注文後に他の処理に対して明示的に待機する必要がないことがわかる。
+- 例えば、非同期処理が重なると、応答の順序が保証されない(この場合では、別の注文をした場合にどちらが先に完成するかわからない)ので、実装に注意が必要になることが想定される。
 
 ## 状態遷移図
 
