@@ -222,11 +222,43 @@ flowchart LR
 ### 目的
 - 人や処理の手順整理
 - 業務フローの可視化
+- 並列処理の可視化
 
 ### 活用タイミング
 - 業務設計
 - 手順書
 - 非エンジニアへの共有
+
+```mermaid
+flowchart TD
+    subgraph Customer[客]
+        StartC([カフェに入る]) --> Order[注文する]
+        Order --> Pay[支払う]
+        Pay --> Wait[コーヒーを待つ]
+        Wait --> Drink[コーヒーを飲む]
+        Drink --> EndC([終了])
+    end
+
+    subgraph Barista[店員]
+        Prepare[コーヒーを作る] --> Serve[コーヒーを提供]
+        Serve --> EndB([待機中])
+    end
+
+    %% サブグラフをまたぐ矢印
+    Order --> Prepare
+    Serve --> Wait
+```
+
+- 一方で、同じ処理をフローチャートで表現すると、次のようになる。この方法では、客にしか焦点が当てられておらず、並行処理が表現されていない。
+
+```mermaid
+flowchart TD
+    Start([カフェに入る]) --> Order[コーヒーを注文]
+    Order --> Pay[支払う]
+    Pay --> Wait[コーヒーを受け取るまで待つ]
+    Wait --> Drink[コーヒーを飲む]
+    Drink --> End([終了])
+```
 
 ## ユースケース図（フローチャートで代用）
 
