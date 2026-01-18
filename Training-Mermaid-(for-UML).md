@@ -122,6 +122,8 @@ sequenceDiagram
   end
 ```
 
+### 具体例(フードコートでの注文の例)
+
 別の例として、非同期処理を含めた場合のシーケンス図は次のようになる。
 
 ```mermaid
@@ -152,16 +154,62 @@ sequenceDiagram
 ### 活用タイミング
 - UI/業務状態管理
 - ワークフロー
+- テスト設計における網羅性の確認
 
+### 具体例(アラームの例)
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Idle
-  Idle --> Running
+    [*] --> OFF
+    OFF --> ON_待機中 : アラーム設定
+    ON_待機中 --> 鳴動中 : 設定時刻になる
+    鳴動中 --> 停止済み : 停止ボタン
+    鳴動中 --> スヌーズ中 : スヌーズボタン
+    スヌーズ中 --> 鳴動中 : スヌーズ時間経過
+    停止済み --> OFF : アラームOFF
 ```
 
-## フローチャート
+- 同じ操作によっても、今の状態次第で次に遷移する状態が変わることもあるので有効
+(アラーム設定のボタンとスヌーズのボタンが同じ場合もある)
+- 「スヌーズ中にOFFにしたらどうなるか？」がすぐにわかる。
+- シーケンス図は時系列であり、状態ベースではないので、そのような場合に状態遷移図が有効。
 
+### 具体例(アラームの例　例外)
+
+次のように、例外(強制終了、電池切れ)などを考慮すると、次のようになる。
+
+```mermaid
+stateDiagram-v2
+    [*] --> OFF
+    OFF --> ON_WAIT : アラーム設定
+    ON_WAIT --> RINGING : 設定時刻になる
+    RINGING --> STOPPED : 停止ボタン
+    RINGING --> SNOOZE : スヌーズボタン
+    SNOOZE --> RINGING : スヌーズ時間経過
+    STOPPED --> OFF : アラームOFF
+
+    %% 例外
+    ON_WAIT --> POWER_OFF : 電源を切る
+    RINGING --> POWER_OFF : 電源を切る
+    SNOOZE --> POWER_OFF : 電源を切る
+    ON_WAIT --> FORCED_STOP : 電池切れ
+    RINGING --> FORCED_STOP : 電池切れ
+    SNOOZE --> FORCED_STOP : 電池切れ
+    POWER_OFF --> OFF : 電源ON
+    FORCED_STOP --> OFF : 充電・再起動
+
+    %% 表示名（ラベル）
+    OFF : OFF
+    ON_WAIT : ON（待機中）
+    STOPPED : 停止済み
+    RINGING : 鳴動中
+    SNOOZE : スヌーズ中
+    POWER_OFF : 電源OFF
+    FORCED_STOP : 電池切れ
+```
+
+
+## フローチャート
 
 
 ```mermaid
