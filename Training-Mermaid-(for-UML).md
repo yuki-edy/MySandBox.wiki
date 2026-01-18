@@ -69,20 +69,61 @@ classDiagram
 - バグ調査
 
 
+### 具体例(ネット注文の例)
+
+正常系のみを書いた処理の流れは次のようになる。
+- 実線は処理の呼び出し(要求)を意味する。
+- 点線は呼び出しに対する応答を意味する。
+
 ```mermaid
 sequenceDiagram
-  A->>B: request
-  B-->>A: response
+  actor User as ユーザー
+  participant UI as Web画面
+  participant OrderService as 注文サービス
+  participant StockService as 在庫サービス
+  participant PaymentService as 支払いサービス
+
+  User ->> UI: 注文ボタンを押す
+  UI ->> OrderService: 注文リクエスト送信
+
+  OrderService ->> StockService: 在庫確認
+  StockService -->> OrderService: 在庫OK
+
+  OrderService ->> PaymentService: 支払い処理
+  PaymentService -->> OrderService: 支払い完了
+
+  OrderService -->> UI: 注文完了レスポンス
+  UI -->> User: 注文完了画面表示
+```
+
+在庫無し（異常系）も含めた処理の流れは次のようになる。
+
+```mermaid
+sequenceDiagram
+  actor User as ユーザー
+  participant UI as Web画面
+  participant OrderService as 注文サービス
+  participant StockService as 在庫サービス
+  participant PaymentService as 支払いサービス
+
+  User ->> UI: 注文ボタン
+  UI ->> OrderService: 注文リクエスト
+
+  OrderService ->> StockService: 在庫確認
+  alt 在庫あり
+    StockService -->> OrderService: OK
+    OrderService ->> PaymentService: 支払い
+    PaymentService -->> OrderService: 完了
+    OrderService -->> UI: 注文完了
+  else 在庫なし
+    StockService -->> OrderService: 在庫不足
+    OrderService -->> UI: エラー表示
+  end
 ```
 
 
-```mermaid
-sequenceDiagram
-    Alice->>+John: Hello John, how are you?
-    Alice->>+John: John, can you hear me?
-    John-->>-Alice: Hi Alice, I can hear you!
-    John-->>-Alice: I feel great!
-```
+
+
 
 
 ## 状態遷移図
