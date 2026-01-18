@@ -11,13 +11,51 @@
 
 - 1クラス1責務が原則なので、責務が見える粒度でかければOK
 
+### 具体例(ネット注文の例)
+
 ```mermaid
 classDiagram
-  class User {
-    +String name
-    +login()
+  class Order {
+    orderId
+    orderedAt
+    status
   }
+
+  class OrderItem {
+    quantity
+    purchasePrice
+  }
+
+  class Product {
+    name
+    currentPrice
+  }
+
+  class Address {
+    postalCode
+    address
+    receiverName
+  }
+
+  class Payment {
+    method
+    amount
+  }
+
+  Order "1" --> "many" OrderItem
+  OrderItem --> Product
+  Order --> Address
+  Order --> Payment
 ```
+
+このグラフから分かること
+- orderは注文番号、注文日時、注文状態を管理している。
+- orderは商品の詳細や個数は持っていない。
+- 1回の注文に対して複数のorderitemを注文できる。
+- orderitem(1つのproductの注文明細)はproductへの参照。
+- productのpriceは頻繁に変わりうるので、注文時の価格はorderitemへと移される。
+- paymentはorderとわけてあるので、支払い方法追加や返金処理が発生しても、orderを壊す必要がない。
+
 
 ## シーケンス図
 
