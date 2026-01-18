@@ -75,7 +75,6 @@ flowchart LR
 
 ```mermaid
 classDiagram
-  package core {
-    class A
-  }
+  class core_A
+  class core_B
 ```
